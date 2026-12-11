@@ -290,8 +290,9 @@ def speak(text: str, console: Any, session: VoiceSession | None = None) -> None:
         return
 
     console.print(
-        "[dim yellow]No TTS backend available — install kokoro: "
-        "pip install kokoro[/dim yellow]"
+        "[dim yellow]Fish Audio is unavailable or failed. Check your "
+        "FISH_AUDIO_API_KEY and free-model quota. No alternate TTS provider "
+        "will be used.[/dim yellow]"
     )
 
 
