@@ -1631,8 +1631,8 @@ class SpeechConfig:
     # Text-to-speech. ``voice_id`` is interpreted by ``tts_backend`` only --
     # voice IDs are not portable between backends, so if voice output falls
     # back to a different backend that backend's own default voice is used.
-    # Kokoro IDs: bm_george / bm_lewis (British male), bf_emma / bf_isabella
-    # (British female), af_* / am_* (American).
+    # Fish Audio uses a reference voice ID; the default is the user-selected voice.
+    # Other providers retain their provider-specific voice IDs.
     tts_backend: str = "fish_audio"  # "fish_audio" (free-only), "kokoro", "openai_tts", "cartesia", "elevenlabs"
     voice_id: str = "2e2b0c66b3ae4c0dbcdbe4f4949c6ef2"
     voice_speed: float = 1.0
