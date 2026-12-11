@@ -61,7 +61,7 @@ class SystemPromptBuilder:
         skill_few_shot_examples: Optional[List[str]] = None,
     ) -> None:
         self._agent_template = (
-            f"{agent_template}\\n\\n{CHARLES_CONVERSATION_STYLE}"
+            f"{agent_template}\n\n{CHARLES_CONVERSATION_STYLE}"
             if agent_template
             else CHARLES_CONVERSATION_STYLE
         )
