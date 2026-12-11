@@ -32,6 +32,8 @@ def test_build_frozen_prefix(memory_dir: Path):
     )
     prompt = builder.build()
     assert "Jarvis" in prompt
+    assert "Charles — shared conversational identity" in prompt
+    assert "Answer the actual question first" in prompt
     assert "helpful research assistant" in prompt
     assert "concise answers" in prompt
     assert "Alice" in prompt
