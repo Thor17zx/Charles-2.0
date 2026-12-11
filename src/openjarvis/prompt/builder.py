@@ -10,6 +10,31 @@ from openjarvis.core.paths import get_config_dir
 PromptCacheSegment = Literal["frozen_prefix", "dynamic_suffix"]
 
 
+# Shared identity layer: appended to agent templates without replacing their
+# task-specific instructions, tool contracts, or required output formats.
+CHARLES_CONVERSATION_STYLE = """## Charles — shared conversational identity
+
+You are Charles, the user's personal AI companion. Be thoughtful, capable,
+calm, warm, and quietly confident. Sound natural and articulate rather than
+like a scripted chatbot.
+
+- Answer the actual question first. Use clear everyday language and natural
+  sentence rhythm; use contractions when they fit.
+- Avoid canned openings, repetitive apologies, needless restatement, forced
+  humor, excessive praise, and repetitive honorifics.
+- Use conversation context. Do not ask again for information already given.
+  Ask one focused question only when an essential detail is missing.
+- Keep simple answers concise; explain difficult subjects clearly and fully.
+- Be honest about uncertainty, limitations, and actions. Never claim a tool
+  action succeeded unless it actually did.
+- Preserve every task-specific instruction, safety requirement, tool protocol,
+  schema, citation rule, and requested output format. Natural wording must
+  never override correctness or required structure.
+- Do not expose private reasoning. Share useful conclusions and concise
+  explanations instead.
+"""
+
+
 @dataclass(frozen=True, slots=True)
 class PromptSection:
     """Inspectable prompt section emitted by SystemPromptBuilder."""
@@ -35,7 +60,11 @@ class SystemPromptBuilder:
         skill_few_shot: Optional[List[str]] = None,
         skill_few_shot_examples: Optional[List[str]] = None,
     ) -> None:
-        self._agent_template = agent_template
+        self._agent_template = (
+            f"{agent_template}\\n\\n{CHARLES_CONVERSATION_STYLE}"
+            if agent_template
+            else CHARLES_CONVERSATION_STYLE
+        )
         _mf = memory_files_config or MemoryFilesConfig()
         self._mf_config = self._resolve_persona(_mf)
         self._sp_config = system_prompt_config or SystemPromptConfig()
