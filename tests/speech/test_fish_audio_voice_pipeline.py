@@ -5,10 +5,21 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from openjarvis.core.config import SpeechConfig
+from openjarvis.core.registry import TTSRegistry
 from openjarvis.cli._voice_chat import VoiceSession
 
 
+def _register_fish_audio_backend():
+    # The autouse test fixture clears registries between tests. Importing the
+    # module again won't rerun its registration decorator, so register it
+    # explicitly after the fixture has cleared the registry.
+    from openjarvis.speech.fish_audio_tts import FishAudioTTSBackend
+
+    TTSRegistry.register_value("fish_audio", FishAudioTTSBackend)
+
+
 def test_voice_session_routes_replies_to_fish_audio_with_wav_output():
+    _register_fish_audio_backend()
     config = SimpleNamespace(speech=SpeechConfig())
 
     with patch.dict(os.environ, {"FISH_AUDIO_API_KEY": "test-key"}):
@@ -28,6 +39,7 @@ def test_voice_session_routes_replies_to_fish_audio_with_wav_output():
 
 
 def test_voice_session_does_not_select_another_provider_when_fish_audio_is_unavailable():
+    _register_fish_audio_backend()
     config = SimpleNamespace(speech=SpeechConfig())
 
     with patch.dict(os.environ, {"FISH_AUDIO_API_KEY": ""}):
