@@ -18,12 +18,13 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Priority order: local first, then cloud.
-TTS_BACKEND_ORDER = ("kokoro", "openai_tts", "cartesia", "elevenlabs")
+TTS_BACKEND_ORDER = ("fish_audio", "kokoro", "openai_tts", "cartesia", "elevenlabs")
 
 # Voice IDs are backend-specific and NOT portable. ``speech.voice_id`` applies
 # only to ``speech.tts_backend``; if synthesis falls back to another backend we
 # use that backend's own default rather than passing an unrecognized ID through.
 BACKEND_DEFAULT_VOICE = {
+    "fish_audio": "2e2b0c66b3ae4c0dbcdbe4f4949c6ef2",
     "kokoro": "bm_george",  # British male
     "openai_tts": "onyx",  # deepest OpenAI preset
     "cartesia": "",  # no safe static default; let Cartesia choose
@@ -53,7 +54,9 @@ def get_tts_backend(
 
     seen = attempted if attempted is not None else set()
 
-    for key in dict.fromkeys((preferred, *TTS_BACKEND_ORDER)):
+    # Fish Audio is explicitly free-only: never fall through to another TTS provider.
+    backend_order = (preferred,) if preferred == "fish_audio" else dict.fromkeys((preferred, *TTS_BACKEND_ORDER))
+    for key in backend_order:
         if not key or key in seen:
             continue
         seen.add(key)
@@ -73,8 +76,8 @@ def voice_preferences(config: "JarvisConfig") -> tuple[str, str, float]:
     """Resolve ``(tts_backend, voice_id, speed)`` from *config*."""
     speech = getattr(config, "speech", None)
     return (
-        getattr(speech, "tts_backend", "kokoro") or "kokoro",
-        getattr(speech, "voice_id", "") or "",
+        getattr(speech, "tts_backend", "fish_audio") or "fish_audio",
+        getattr(speech, "voice_id", "") or default_voice_for("fish_audio"),
         float(getattr(speech, "voice_speed", 1.0)),
     )
 
